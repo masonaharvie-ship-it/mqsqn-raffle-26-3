@@ -1,0 +1,78 @@
+plugins {
+    // 26.x is unobfuscated, so this is Loom's non-remapping plugin (no mappings, no modImplementation)
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'com.gradleup.shadow' version '9.2.2'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+repositories {
+    maven { url = 'https://jitpack.io' }
+}
+
+configurations {
+    shade {
+        canBeConsumed = false
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // TikTok LIVE chat client. Client and API must be the SAME version, otherwise the game
+    // loads a mismatched pair (NoSuchMethodError). Both are packed into the jar and moved to a
+    // private package so they cannot clash with other mods that bundle the same library.
+    def tiktokClient = "com.github.jwdeveloper.TikTok-Live-Java:Client:${project.tiktok_lib_version}"
+    def tiktokApi = "com.github.jwdeveloper.TikTok-Live-Java:API:${project.tiktok_lib_version}"
+    implementation tiktokClient
+    implementation tiktokApi
+    shade(tiktokClient) {
+        exclude group: 'com.google.code.gson'
+        exclude group: 'org.slf4j'
+    }
+    shade(tiktokApi) {
+        exclude group: 'com.google.code.gson'
+        exclude group: 'org.slf4j'
+    }
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") { expand "version": inputs.properties.version }
+}
+
+// The plain jar is kept as "-slim"; the finished mod (with the TikTok client inside) is the
+// jar with no suffix.
+jar {
+    archiveClassifier = 'slim'
+}
+
+shadowJar {
+    archiveClassifier = ''
+    configurations = [project.configurations.shade]
+    relocate 'io.github.jwdeveloper', 'com.mqsqn.raffle.shaded.jwdeveloper'
+    relocate 'com.google.protobuf', 'com.mqsqn.raffle.shaded.protobuf'
+    relocate 'org.java_websocket', 'com.mqsqn.raffle.shaded.websocket'
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/maven/**'
+    exclude 'module-info.class', 'META-INF/versions/*/module-info.class'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.named('assemble') { dependsOn tasks.named('shadowJar') }
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = "UTF-8"
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
