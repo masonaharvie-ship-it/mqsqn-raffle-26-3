@@ -13,7 +13,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import org.lwjgl.glfw.GLFW;
 
 public final class MqsqnRaffleClient implements ClientModInitializer {
     private static KeyMapping openKey;
@@ -25,14 +24,14 @@ public final class MqsqnRaffleClient implements ClientModInitializer {
 
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MqsqnRaffle.MOD_ID, "main"));
         openKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.mqsqn-raffle.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, category));
+                new KeyMapping("key.mqsqn-raffle.open", InputConstants.Type.KEYBOARD, InputConstants.KEY_Z, category));
 
         LocalEntryServer.start();
         TikTokConnector.start();
 
         RaffleManager.INSTANCE.winnerListener = winner -> {
             Minecraft mc = Minecraft.getInstance();
-            mc.gui.hud.getChat().addMessage(Component.literal("[Raffle] Winner: " + winner.display() + " (" + winner.handle() + ")  -  " + RaffleManager.INSTANCE.prize()));
+            if (mc.player != null) mc.player.sendSystemMessage(Component.literal("[Raffle] Winner: " + winner.display() + " (" + winner.handle() + ")  -  " + RaffleManager.INSTANCE.prize()));
             if (RaffleConfig.sounds) {
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.0f));
             }
