@@ -1,0 +1,31 @@
+# question|answer;other accepted answer
+What is the fewest obsidian blocks needed for a working Nether portal?|10;ten|hard
+How many Eyes of Ender fill an empty End portal frame?|12;twelve|medium
+Which food do you use to breed cows?|wheat|easy
+Which mob drops ender pearls when you hunt it?|enderman|medium
+What is the stack limit of ender pearls?|16;sixteen|medium
+How many bookshelves give the highest enchanting level?|15;fifteen|hard
+Which green mob runs away from cats?|creeper|easy
+What two things craft TNT? Name the one that is not sand.|gunpowder|medium
+What do villagers use as money?|emerald;emeralds|hard
+Which boss drops the Nether Star?|wither;the wither|easy
+How many planks does one log make?|4;four|medium
+What powder fuels a brewing stand?|blaze powder;blaze|easy
+What item lets you glide through the sky?|elytra|medium
+What do you give a wolf to tame it?|bone;bones|easy
+How many hearts does a player have by default?|10;ten|easy
+How many slots does a single chest have?|27|medium
+Who created Minecraft?|Notch;Markus Persson|easy
+In what year did Minecraft 1.0 fully release?|2011|hard
+Which dragon is the boss of the End?|ender dragon;enderdragon|medium
+How many scrap are needed for one netherite ingot?|4;four|hard
+Which metal is combined with netherite scrap to make an ingot?|gold;gold ingot|medium
+In which structure do blazes spawn naturally?|nether fortress;fortress|medium
+What do you throw to find a stronghold?|eye of ender;ender eye|medium
+What item do you need to milk a cow?|bucket|easy
+Which mob explodes when it gets close to you and hisses?|creeper|easy
+What block do you get when water meets a lava source?|obsidian|medium
+Which dimension has ghasts?|nether|medium
+What do you shear to get wool?|sheep|easy
+Which tool is fastest for digging dirt?|shovel|easy
+What do you sleep in to skip the night?|bed|easy

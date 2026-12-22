@@ -34,6 +34,30 @@ public final class RaffleConfig {
     public static int bridgePort = 8765;
     public static String bridgeToken = "";
 
+    public static int theme = 0;
+    public static int opacity = 90;
+    public static boolean animations = true;
+
+    public static final String[] BACKDROPS = {"Dots", "Aurora", "Grid", "Plain"};
+    public static int backdrop = 0;
+    public static boolean blur = true;
+    public static boolean confetti = true;
+
+    public static boolean smoothFont = true;
+    public static int stageX = 50;
+    public static int stageY = 50;
+    public static int winnerSeconds = 8;
+    public static int accentHue = -1;
+    public static int accent2Hue = -1;
+
+    public static int winnerCount = 1;
+    public static int animSeconds = 7;
+    public static boolean duplicates = false;
+    public static boolean repeatDraw = false;
+    public static String selectedMode = "Raffle";
+
+    public static final GameOptions games = new GameOptions();
+
     private RaffleConfig() {}
 
     public static boolean validKeyword(String s) { return s != null && KEYWORD.matcher(s).matches(); }
@@ -107,6 +131,25 @@ public final class RaffleConfig {
         } catch (NumberFormatException e) {
             hudScale = 1.0f;
         }
+        theme = Math.floorMod(parseInt(p.getProperty("ui.theme"), 0), Ui.THEMES.length);
+        opacity = Math.max(0, Math.min(100, parseInt(p.getProperty("ui.opacity"), 90)));
+        animations = Boolean.parseBoolean(p.getProperty("ui.animations", "true"));
+        backdrop = Math.floorMod(parseInt(p.getProperty("ui.backdrop"), 0), BACKDROPS.length);
+        blur = Boolean.parseBoolean(p.getProperty("ui.blur", "true"));
+        confetti = Boolean.parseBoolean(p.getProperty("ui.confetti", "true"));
+        smoothFont = Boolean.parseBoolean(p.getProperty("ui.smoothfont", "true"));
+        stageX = Math.max(0, Math.min(100, parseInt(p.getProperty("stage.x"), 50)));
+        stageY = Math.max(0, Math.min(100, parseInt(p.getProperty("stage.y"), 50)));
+        winnerSeconds = Math.max(3, Math.min(30, parseInt(p.getProperty("winner.seconds"), 8)));
+        accentHue = Math.max(-1, Math.min(360, parseInt(p.getProperty("ui.hue"), -1)));
+        accent2Hue = Math.max(-1, Math.min(360, parseInt(p.getProperty("ui.hue2"), -1)));
+        winnerCount = Math.max(1, Math.min(10, parseInt(p.getProperty("draw.winners"), 1)));
+        animSeconds = Math.max(3, Math.min(15, parseInt(p.getProperty("draw.animation"), 7)));
+        duplicates = Boolean.parseBoolean(p.getProperty("draw.duplicates", "false"));
+        repeatDraw = Boolean.parseBoolean(p.getProperty("draw.repeat", "false"));
+        selectedMode = p.getProperty("modes.selected", "Raffle");
+        games.load(p);
+        Ui.apply();
         bridgePort = Math.max(1024, Math.min(65535, parseInt(p.getProperty("bridge.port"), 8765)));
         String t = p.getProperty("bridge.token", "");
         bridgeToken = t.matches("[a-fA-F0-9]{32}") ? t : randomToken();
@@ -127,12 +170,30 @@ public final class RaffleConfig {
         p.setProperty("hud.x", String.valueOf(hudX));
         p.setProperty("hud.y", String.valueOf(hudY));
         p.setProperty("hud.scale", String.valueOf(hudScale));
+        p.setProperty("ui.theme", String.valueOf(theme));
+        p.setProperty("ui.opacity", String.valueOf(opacity));
+        p.setProperty("ui.animations", String.valueOf(animations));
+        p.setProperty("ui.backdrop", String.valueOf(backdrop));
+        p.setProperty("ui.blur", String.valueOf(blur));
+        p.setProperty("ui.confetti", String.valueOf(confetti));
+        p.setProperty("ui.smoothfont", String.valueOf(smoothFont));
+        p.setProperty("stage.x", String.valueOf(stageX));
+        p.setProperty("stage.y", String.valueOf(stageY));
+        p.setProperty("winner.seconds", String.valueOf(winnerSeconds));
+        p.setProperty("ui.hue", String.valueOf(accentHue));
+        p.setProperty("ui.hue2", String.valueOf(accent2Hue));
         p.setProperty("bridge.port", String.valueOf(bridgePort));
         p.setProperty("bridge.token", bridgeToken);
+        p.setProperty("draw.winners", String.valueOf(winnerCount));
+        p.setProperty("draw.animation", String.valueOf(animSeconds));
+        p.setProperty("draw.duplicates", String.valueOf(duplicates));
+        p.setProperty("draw.repeat", String.valueOf(repeatDraw));
+        p.setProperty("modes.selected", selectedMode);
+        games.store(p);
         try {
             Files.createDirectories(FILE.getParent());
             try (Writer w = Files.newBufferedWriter(FILE, StandardCharsets.UTF_8)) {
-                p.store(w, "mqsqn Raffle settings");
+                p.store(w, "MQSQN Raffle settings");
             }
         } catch (IOException e) {
             MqsqnRaffle.LOGGER.error("Could not save raffle settings at {}", FILE, e);

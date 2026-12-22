@@ -20,7 +20,7 @@ public final class RaffleHud {
     private static final int ACCENT_W = 3;
     private static final float SUB_SCALE = 0.75f;
     private static final int WHEEL_R = 30;
-    private static final int[] PALETTE = {0xFFFE2C55, 0xFF25F4EE, 0xFFFFD34D, 0xFF7C5CFF, 0xFF5CE08A, 0xFFFF8A3D};
+    private static final int[] PALETTE = {0xFFFF4D6D, 0xFF4CC9F0, 0xFFFFC857, 0xFF8B6CFF, 0xFF4ADE9A, 0xFFFF8F5A};
 
     private RaffleHud() {}
 
@@ -30,8 +30,9 @@ public final class RaffleHud {
         switch (m.state()) {
             case RUNNING: {
                 long secs = (m.remainingMs() + 999) / 1000;
+                String latest = String.join(", ", m.visibleEntrants().stream().limit(3).map(RaffleManager.Entrant::display).toList());
                 return new Data(m.prize(), m.keyword(), true, tag, m.entrantCount() + " entered", "",
-                        "TIME LEFT", RaffleConfig.formatDuration(secs), Ui.WHITE, "", false);
+                        "TIME LEFT", RaffleConfig.formatDuration(secs), Ui.WHITE, latest, false);
             }
             case ELIMINATING: {
                 RaffleManager.Entrant e = m.lastEliminated();
@@ -41,9 +42,9 @@ public final class RaffleHud {
             }
             case SPINNING: {
                 RaffleManager.Entrant c = m.spinCurrent();
-                return new Data(m.prize(), "", false, tag, m.wheelSize() + " on the wheel", "Spinning the wheel...",
-                        "SPINNING", c == null ? "..." : c.display(), Ui.WHITE,
-                        c == null || c.sameName() ? "" : c.handle(), true);
+                return new Data(m.prize(), "", false, tag, m.entrantCount() + " entered", "Drawing a winner...",
+                        "DRAWING", c == null ? "..." : c.display(), Ui.WHITE,
+                        c == null || c.sameName() ? "" : c.handle(), m.mode() == RaffleManager.Mode.WHEEL);
             }
             default: {
                 RaffleManager.Entrant w = m.winner();
@@ -52,7 +53,7 @@ public final class RaffleHud {
                             "WINNER", "No winner", Ui.GRAY, "", false);
                 }
                 return new Data(m.prize(), "", false, tag, m.entrantCount() + " entered", "We have a winner!",
-                        "WINNER", w.display(), Ui.YELLOW, w.sameName() ? "" : w.handle(), m.wheelActive());
+                        "WINNER", w.display(), Ui.ACCENT, w.sameName() ? "" : w.handle(), m.wheelActive());
             }
         }
     }
@@ -72,8 +73,8 @@ public final class RaffleHud {
     private static String subText(Font font, Data d) { return d.sub().isEmpty() ? "" : Ui.fit(font, d.sub(), 180); }
 
     private static int headerWidth(Font font, Data d) {
-        int left = font.width("GIVEAWAY") + (d.tag().isEmpty() ? 0 : font.width("  -  " + d.tag()));
-        return left + 12 + font.width(d.right());
+        int left = Ui.width(font, "GIVEAWAY") + (d.tag().isEmpty() ? 0 : Ui.width(font, "  -  " + d.tag()));
+        return left + 12 + Ui.width(font, d.right());
     }
 
     private static int wheelExtra(Data d) { return d.wheel() ? WHEEL_R * 2 + PAD : 0; }
@@ -81,11 +82,11 @@ public final class RaffleHud {
     /** Unscaled width and height in GUI pixels. */
     public static int[] size(Font font, Data d) {
         int instr = d.entering()
-                ? font.width("Type ") + font.width(d.keyword()) + font.width(" to ENTER")
-                : font.width(d.info());
-        int big = font.width(bigText(font, d)) * 2;
-        int sub = (int) Math.ceil(font.width(subText(font, d)) * SUB_SCALE);
-        int content = Math.max(Math.max(150, big), Math.max(Math.max(headerWidth(font, d), font.width(prizeLine(font, d))),
+                ? Ui.width(font, "Type ") + Ui.width(font, d.keyword()) + Ui.width(font, " to ENTER")
+                : Ui.width(font, d.info());
+        int big = Ui.width(font, bigText(font, d)) * 2;
+        int sub = (int) Math.ceil(Ui.width(font, subText(font, d)) * SUB_SCALE);
+        int content = Math.max(Math.max(150, big), Math.max(Math.max(headerWidth(font, d), Ui.width(font, prizeLine(font, d))),
                 Math.max(instr, sub)));
         int w = content + PAD * 2 + ACCENT_W + wheelExtra(d);
         int h = PAD + 12 + 12 + 14 + 10 + 18 + (d.sub().isEmpty() ? 0 : 10) + PAD;
@@ -98,33 +99,74 @@ public final class RaffleHud {
         return PALETTE[c];
     }
 
-    private static int colorAt(int dx, int dy, int n, double rot) {
-        double tau = Math.PI * 2;
-        double a = Math.atan2(dx + 0.5, -(dy + 0.5)); // clockwise from the top
-        double phi = (((a - rot) % tau) + tau) % tau;
-        int idx = Math.min(n - 1, (int) (phi / (tau / n)));
-        return sliceColor(idx, n);
+    private static int darken(int c) {
+        int r = ((c >> 16) & 255) * 82 / 100, g = ((c >> 8) & 255) * 82 / 100, b = (c & 255) * 82 / 100;
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
-    private static void drawWheel(GuiGraphicsExtractor g, int cx, int cy, int r, int n, double rot) {
-        for (int dy = -r; dy <= r; dy++) {
-            int half = (int) Math.sqrt((double) r * r - (double) dy * dy);
+    /** Color of one wheel pixel: hub, slice, divider or rim. */
+    private static int colorAt(int dx, int dy, int r, int n, double rot) {
+        double px = dx + 0.5, py = dy + 0.5;
+        double d = Math.sqrt(px * px + py * py);
+        if (d > r - 1.5) return 0xFF101018;                 // dark outer edge
+        if (d > r - 4) return 0xFFF4F4FA;                   // white rim
+        if (d < r * 0.14) return 0xFFF4F4FA;                // hub center
+        if (d < r * 0.24) return 0xFF101018;                // hub ring
+        double tau = Math.PI * 2, slice = tau / n;
+        double a = Math.atan2(px, -py);                     // clockwise from the top
+        double phi = (((a - rot) % tau) + tau) % tau;
+        int idx = Math.min(n - 1, (int) (phi / slice));
+        double into = phi - idx * slice;
+        if (n > 1 && n <= 40 && Math.min(into, slice - into) * d < 0.9) return 0xFF101018;
+        int c = sliceColor(idx, n);
+        return d < r * 0.62 ? darken(c) : c;                // two-tone slices
+    }
+
+    /** Names along the slices of the big wheel. */
+    static void wheelNames(GuiGraphicsExtractor g, Font font, int cx, int cy, int radius, double rot) {
+        RaffleManager m = RaffleManager.INSTANCE;
+        int n = m.wheelSize();
+        if (n == 0 || n > 24) return; // too thin to read; the name under the pointer is shown below
+        float scale = n > 12 ? 0.55f : 0.75f;
+        for (int i = 0; i < n; i++) {
+            g.pose().pushMatrix();
+            g.pose().translate((float) cx, (float) cy);
+            g.pose().rotate((float) (rot + (i + 0.5) * Math.PI * 2 / n - Math.PI / 2));
+            g.pose().translate(radius * 0.3f, 0f);
+            g.pose().scale(scale, scale);
+            Ui.text(g, font, Ui.fit(font, m.reelName(i).display(), (int) (radius * 0.58f / scale)), 0, -4, 0xFF101018);
+            g.pose().popMatrix();
+        }
+    }
+
+    static void drawWheel(GuiGraphicsExtractor g, int cx, int cy, int radius, int n, double rot) {
+        // drawn at double resolution and scaled down, so the edges look much smoother
+        g.pose().pushMatrix();
+        g.pose().translate((float) cx, (float) cy);
+        g.pose().scale(0.5f, 0.5f);
+        int r = radius * 2;
+        for (int dy = -r; dy < r; dy++) {
+            int half = (int) Math.sqrt(Math.max(0.0, (double) r * r - (dy + 0.5) * (dy + 0.5)));
+            if (half == 0) continue;
             int start = -half;
-            int color = colorAt(-half, dy, n, rot);
-            for (int dx = -half + 1; dx <= half; dx++) {
-                int c = colorAt(dx, dy, n, rot);
+            int color = colorAt(-half, dy, r, n, rot);
+            for (int dx = -half + 1; dx < half; dx++) {
+                int c = colorAt(dx, dy, r, n, rot);
                 if (c != color) {
-                    g.fill(cx + start, cy + dy, cx + dx, cy + dy + 1, color);
+                    g.fill(start, dy, dx, dy + 1, color);
                     start = dx;
                     color = c;
                 }
             }
-            g.fill(cx + start, cy + dy, cx + half + 1, cy + dy + 1, color);
+            g.fill(start, dy, half, dy + 1, color);
         }
-        Ui.rounded(g, cx - 4, cy - 4, 8, 8, 0xFF101018);
-        for (int i = 0; i < 5; i++) { // pointer, pointing down at the top edge
-            g.fill(cx - (4 - i), cy - r - 3 + i, cx + (4 - i) + 1, cy - r - 2 + i, Ui.WHITE);
+        for (int i = 0; i < 12; i++) { // pointer with a dark border
+            g.fill(-(12 - i), -r - 7 + i, 12 - i, -r - 6 + i, 0xFF101018);
         }
+        for (int i = 0; i < 8; i++) {
+            g.fill(-(8 - i), -r - 5 + i, 8 - i, -r - 4 + i, Ui.WHITE);
+        }
+        g.pose().popMatrix();
     }
 
     public static void render(GuiGraphicsExtractor g, Font font, Data d, int x, int y, float scale) {
@@ -134,16 +176,16 @@ public final class RaffleHud {
         g.pose().translate((float) x, (float) y);
         g.pose().scale(scale, scale);
 
-        Ui.rounded(g, 0, 0, w, h, 0xC0101018);
-        g.fill(0, 1, ACCENT_W, h - 1, Ui.ACCENT);
+        Ui.rounded(g, 0, 0, w, h, Ui.BG);
+        Ui.flow(g, 3, 0, w - 6, 2);
 
         int tx = ACCENT_W + PAD;
         int ty = PAD;
         Ui.text(g, font, "GIVEAWAY", tx, ty, Ui.ACCENT);
         if (!d.tag().isEmpty()) {
-            Ui.text(g, font, "  -  " + d.tag(), tx + font.width("GIVEAWAY"), ty, Ui.GRAY);
+            Ui.text(g, font, "  -  " + d.tag(), tx + Ui.width(font, "GIVEAWAY"), ty, Ui.GRAY);
         }
-        Ui.text(g, font, d.right(), w - PAD - wheelExtra(d) - font.width(d.right()), ty, Ui.GRAY);
+        Ui.text(g, font, d.right(), w - PAD - wheelExtra(d) - Ui.width(font, d.right()), ty, Ui.GRAY);
 
         ty += 12;
         Ui.text(g, font, prizeLine(font, d), tx, ty, Ui.YELLOW);
@@ -152,9 +194,9 @@ public final class RaffleHud {
         if (d.entering()) {
             int cx = tx;
             Ui.text(g, font, "Type ", cx, ty, Ui.WHITE);
-            cx += font.width("Type ");
+            cx += Ui.width(font, "Type ");
             Ui.text(g, font, d.keyword(), cx, ty, Ui.CYAN);
-            cx += font.width(d.keyword());
+            cx += Ui.width(font, d.keyword());
             Ui.text(g, font, " to ENTER", cx, ty, Ui.WHITE);
         } else {
             Ui.text(g, font, d.info(), tx, ty, Ui.WHITE);
@@ -195,9 +237,18 @@ public final class RaffleHud {
     /** Registered with Fabric's HUD API in MqsqnRaffleClient. */
     public static void renderHudElement(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (!RaffleConfig.showHud || !RaffleManager.INSTANCE.hudActive()) return;
+        boolean game = GameManager.INSTANCE.visible(System.currentTimeMillis(), RaffleConfig.winnerSeconds);
+        if (!RaffleConfig.showHud || (!game && !RaffleManager.INSTANCE.hudActive())) return;
         if (mc.gui.screen() instanceof HudEditScreen) return;
         Font font = mc.font;
+        if (game) {
+            GameHud.renderOverlay(g, font);
+            return;
+        }
+        if (RaffleStage.active()) {
+            RaffleStage.render(g, font);
+            return;
+        }
         Data d = live();
         int[] size = size(font, d);
         float s = RaffleConfig.hudScale;

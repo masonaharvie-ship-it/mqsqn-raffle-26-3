@@ -1,10 +1,6 @@
-# mqsqn Raffle 3.0 - Minecraft 26.3 version (source)
+# MQSQN Raffle 3.1 (source)
 
-This is the **26.3** port. The 1.21.11 version lives in its own project and is unchanged.
-Fabric Loader 0.19.5+, Fabric API 0.161.0+26.3, Java 25.
-
-
-Rewrite of mqsqn Raffle 2.0.0 (CC0). Fabric, Minecraft 26.3, Java 25.
+Rewrite of MQSQN Raffle 2.0.0 (CC0). Fabric, Minecraft 26.3, Java 25.
 
 ## What's new
 - One clean menu (default key **Z**, rebind in Controls): prize, entry word, TikTok @, duration, Start / Draw / Reroll.
@@ -14,9 +10,36 @@ Rewrite of mqsqn Raffle 2.0.0 (CC0). Fabric, Minecraft 26.3, Java 25.
 - Auto-draws a winner when the timer ends (config `auto.pick`), announces in your chat and plays a sound.
 - Same bridge protocol and port (8765) as 2.0.0, so your old connector still works.
 
+## Modes (MODES tab)
+Pick a category, click a mode, set its options, press START. Only one mode runs at a time.
+Stop ends it and keeps the entrants; Reset also clears entrants and past winners.
+
+- Draws: Raffle, Wheel, Slot Machine, Last One Standing, Random Winner.
+- Quiz: Trivia Race, Minecraft Trivia, Riddle Challenge, Quick Pick, Your Question.
+- Guess: Minecraft Block, Minecraft Mob, Item From Clues, Number, Category Blitz.
+- Speed: Word Scramble, Complete the Word, Backwards Word, Math Race, Type Race.
+
+- Answers ignore case, punctuation, spacing and a leading "the". The whole message must be the answer.
+- Settings per game: time, rounds to win, guess cooldown, plus difficulty / clue speed / range.
+- "Play: entrants" limits a game to people who entered the last giveaway.
+- "Repeat wins: off" stops someone winning two matches until you press Reset past winners.
+
+### Your own questions
+Put a file with the same name in `config/mqsqn-raffle/games/` to replace a built-in list:
+`trivia.txt`, `minecraft_trivia.txt`, `riddles.txt` (`question|answer;other answer`, optionally `|easy`, `|medium` or `|hard`),
+`quick_pick.txt` (`question|right|wrong|wrong|wrong`), `blocks.txt`, `mobs.txt`, `items.txt`
+(`answer;alias|clue|clue|clue`), `words.txt` (one word per line), `categories.txt`
+(`category|answer;alias|answer|...`). Save as UTF-8.
+
 ## Build
-Push to GitHub and the Actions tab builds it (Java 25, Gradle 9.6.0). Download the artifact and use the jar
-with **no** `-sources` or `-slim` in its name: `mqsqn-raffle-26.3-3.0.0.jar`.
+This repo has no Gradle wrapper. Copy `gradlew`, `gradlew.bat` and the `gradle/` folder from the
+Fabric example mod (https://github.com/FabricMC/fabric-example-mod, branch 1.21), then:
+
+    ./gradlew build
+
+The jar is `build/libs/mqsqn-raffle-3.2.0.jar`. If dependency versions fail to resolve, copy the current
+`loom_version`, `loader_version` and `fabric_api_version` for 1.21.11 from https://fabricmc.net/develop
+into `gradle.properties`.
 
 ## TikTok chat connection
 The mod itself can't talk to TikTok; the bridge script does, and sends chat to the mod over 127.0.0.1.

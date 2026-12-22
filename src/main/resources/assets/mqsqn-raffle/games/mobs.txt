@@ -1,0 +1,17 @@
+# answer;aliases|clue|clue|clue
+creeper|I drop something used in fireworks|I am afraid of cats|Ssssss... boom
+enderman|I dislike water|I can carry blocks|Do not look me in the eyes
+skeleton|I burn in sunlight|I drop bones|I shoot arrows
+ghast|My tears are valuable|I float in the Nether|Hit my fireball back at me
+blaze|I live in fortresses|Snowballs hurt me|I drop rods
+axolotl|I can play dead|I live in lush caves|I am a cute amphibian
+warden|I cannot see|I listen for you|I live in the deep dark
+allay|I love music|I am small and blue|I collect items for you
+piglin;piglins|I trade when given a shiny thing|Wear gold near me|I live in the crimson forest
+wither|You have to build me|I have three heads|I drop a star
+phantom|I hate cats|I drop a membrane|Skip sleep and I come
+guardian|I have one eye|I protect a monument|I fire a beam underwater
+villager|I have a big nose|I have a job|I trade emeralds
+bee|I leave something behind when I sting|I work with flowers|I make honey
+goat|I can drop a horn|I live on mountains|I will ram you
+strider|I shiver on land|You can ride me with a fungus on a stick|I walk on lava

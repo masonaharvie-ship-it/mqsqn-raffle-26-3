@@ -1,0 +1,17 @@
+# answer;aliases|clue|clue|clue (hardest first)
+obsidian|I form where two liquids meet|I am very hard to blow up|Portals are built from me
+bedrock|You cannot mine me in survival|I am grey and speckled|I am the floor of the world
+tnt|I have a label on my side|Gunpowder helps make me|Light my fuse and run
+sponge|I have a job underwater|Guardians' homes hide me|I soak up water
+glowstone|I hang from ceilings in another dimension|I break into dust|I give off light
+sand;red sand|I cannot float|Smelt me to see through me|You find me in deserts
+crafting table;workbench|I am made from four of one thing|I have tools on my sides|I give you a 3 by 3 grid
+furnace|I am made of eight of one block|I need fuel|I smelt your ores
+cactus|I hurt to touch|I grow taller over time|I live in the desert
+ice|I am slippery|I melt near torches|I am frozen water
+slime block;slime|I am bouncy|Pistons can drag things with me|I am green and sticky
+pumpkin|I grow from a stem|Wear me after carving|I make golems
+bookshelf|I can boost something magical|I hold reading material|Put me around an enchanting table
+hay bale;hay|I soften your fall|Horses like me|I am made of nine wheat
+soul sand|I slow you down|I am from the Nether|The Wither is built on me
+magma block;magma|I am warm underfoot|I make bubble columns|Sneak to walk on me safely

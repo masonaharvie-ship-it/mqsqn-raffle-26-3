@@ -1,5 +1,4 @@
 plugins {
-    // 26.x is unobfuscated, so this is Loom's non-remapping plugin (no mappings, no modImplementation)
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'com.gradleup.shadow' version '9.2.2'
     id 'maven-publish'
@@ -47,15 +46,9 @@ processResources {
     filesMatching("fabric.mod.json") { expand "version": inputs.properties.version }
 }
 
-// The plain jar is kept as "-slim"; the finished mod (with the TikTok client inside) is the
-// jar with no suffix.
-jar {
-    archiveClassifier = 'slim'
-}
-
 shadowJar {
-    archiveClassifier = ''
     configurations = [project.configurations.shade]
+    archiveClassifier = ''
     relocate 'io.github.jwdeveloper', 'com.mqsqn.raffle.shaded.jwdeveloper'
     relocate 'com.google.protobuf', 'com.mqsqn.raffle.shaded.protobuf'
     relocate 'org.java_websocket', 'com.mqsqn.raffle.shaded.websocket'
@@ -64,7 +57,9 @@ shadowJar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
-tasks.named('assemble') { dependsOn tasks.named('shadowJar') }
+// the shaded jar is the mod; the plain one is only an intermediate
+jar { archiveClassifier = 'dev' }
+assemble.dependsOn shadowJar
 
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 25

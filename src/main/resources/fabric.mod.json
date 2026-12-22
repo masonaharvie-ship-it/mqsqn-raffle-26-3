@@ -2,18 +2,14 @@
   "schemaVersion": 1,
   "id": "mqsqn-raffle",
   "version": "${version}",
-  "name": "mqsqn Raffle (26.3)",
+  "name": "MQSQN Raffle",
   "description": "A TikTok LIVE giveaway manager for Minecraft with a movable HUD and countdown.",
-  "authors": [
-    "mqsqn2"
-  ],
+  "authors": ["mqsqn2"],
   "license": "CC0-1.0",
   "icon": "assets/mqsqn-raffle/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": [
-      "com.mqsqn.raffle.client.MqsqnRaffleClient"
-    ]
+    "client": ["com.mqsqn.raffle.client.MqsqnRaffleClient"]
   },
   "depends": {
     "fabricloader": ">=0.19.5",

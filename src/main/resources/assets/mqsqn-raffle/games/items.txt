@@ -1,0 +1,17 @@
+# answer;aliases|clue|clue|clue
+elytra;elytra wings|You find me on a ship|Rockets make me better|I let you glide
+ender pearl;pearl|I stack to sixteen|I hurt a little on arrival|Throw me to teleport
+totem of undying;totem|Illagers carry me|Hold me in your hand|I save you from death
+fishing rod;rod|I need string|I can pull things|Cast me in water
+compass|I need redstone|I have a needle|I point to spawn
+clock|I need gold|I spin slowly|I tell day from night
+shield|I need wood and iron|Axes can disable me|I block attacks
+bucket|I take three ingots|I can hold milk|I can carry water
+map;empty map|I start blank|Paper makes me|I show where you have been
+name tag;nametag|I am often found as loot|Use an anvil first|I name a mob
+flint and steel|I have two parts|I wear out|I start fires
+lead;leash|I need string|I can be tied to a fence|I let you walk animals
+saddle|You may find me in chests|Pigs can wear me|You need me to ride a horse
+trident|I can be enchanted with loyalty|The drowned may drop me|I am a three pronged weapon
+golden apple;gapple|I need eight ingots|I help cure a zombie villager|I am a shiny fruit
+spyglass|I need copper|I need an amethyst shard|I zoom in

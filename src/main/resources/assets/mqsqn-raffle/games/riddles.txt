@@ -1,0 +1,19 @@
+# riddle|answer;aliases
+What has keys but cannot open locks?|piano;keyboard|medium
+What has to be broken before you can use it?|egg|easy
+What gets wetter the more it dries?|towel|medium
+What has hands but cannot clap?|clock;watch|easy
+What has a neck but no head?|bottle|medium
+What can you catch but not throw?|cold|medium
+What goes up but never comes down?|age;your age|easy
+What has one eye but cannot see?|needle|easy
+The more you take, the more you leave behind. What are they?|footsteps;steps|medium
+What has many teeth but cannot bite?|comb;saw;zipper|medium
+I speak without a mouth and answer when you shout. What am I?|echo|hard
+What has a thumb and four fingers but is not alive?|glove|easy
+What is full of holes but still holds water?|sponge|medium
+What can travel around the world while staying in a corner?|stamp|hard
+What has cities but no houses, and rivers but no water?|map|medium
+What begins with T, ends with T and has T in it?|teapot|hard
+What runs but never walks?|water;river|medium
+What can fill a room but takes up no space?|light|medium

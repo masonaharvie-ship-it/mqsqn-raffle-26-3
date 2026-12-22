@@ -1,7 +1,7 @@
 package com.mqsqn.raffle.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -21,14 +21,14 @@ public final class HudEditScreen extends Screen {
     protected void init() {
         int y = height - 28;
         int cx = width / 2;
-        addRenderableWidget(Button.builder(Component.literal("-"), b -> scale(-0.1f)).bounds(cx - 100, y, 20, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("+"), b -> scale(0.1f)).bounds(cx - 16, y, 20, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Reset"), b -> {
+        addRenderableWidget(new FlatButton("-", cx - 100, y, 20, 20, f -> scale(-0.1f)));
+        addRenderableWidget(new FlatButton("+", cx - 16, y, 20, 20, f -> scale(0.1f)));
+        addRenderableWidget(new FlatButton("Reset", cx + 8, y, 44, 20, f -> {
             RaffleConfig.hudX = 8;
             RaffleConfig.hudY = 8;
             RaffleConfig.hudScale = 1.0f;
-        }).bounds(cx + 8, y, 44, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(cx + 56, y, 44, 20).build());
+        }));
+        addRenderableWidget(new FlatButton("Done", cx + 56, y, 44, 20, f -> onClose()));
     }
 
     private void scale(float delta) {
@@ -40,8 +40,12 @@ public final class HudEditScreen extends Screen {
         return RaffleManager.INSTANCE.hudActive() ? RaffleHud.live() : RaffleHud.demo();
     }
 
-    private int hudW() { return (int) (RaffleHud.size(font, data())[0] * RaffleConfig.hudScale); }
-    private int hudH() { return (int) (RaffleHud.size(font, data())[1] * RaffleConfig.hudScale); }
+    private int[] hudSize() {
+        return GameHud.hasPanel() ? GameHud.size(font) : RaffleHud.size(font, data());
+    }
+
+    private int hudW() { return (int) (hudSize()[0] * RaffleConfig.hudScale); }
+    private int hudH() { return (int) (hudSize()[1] * RaffleConfig.hudScale); }
 
     private void clampPosition() {
         RaffleConfig.hudX = RaffleHud.clamp(RaffleConfig.hudX, width - hudW());
@@ -64,9 +68,10 @@ public final class HudEditScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        g.fill(0, 0, width, height, 0x70000000);
+        g.fill(0, 0, width, height, Ui.fade(0x70000000));
         clampPosition();
-        RaffleHud.render(g, font, data(), RaffleConfig.hudX, RaffleConfig.hudY, RaffleConfig.hudScale);
+        if (GameHud.hasPanel()) GameHud.panel(g, font, RaffleConfig.hudX, RaffleConfig.hudY, RaffleConfig.hudScale);
+        else RaffleHud.render(g, font, data(), RaffleConfig.hudX, RaffleConfig.hudY, RaffleConfig.hudScale);
         Ui.outline(g, RaffleConfig.hudX - 1, RaffleConfig.hudY - 1, hudW() + 2, hudH() + 2, dragging ? Ui.CYAN : Ui.GRAY);
 
         Ui.centered(g, font, "Drag the box to move it  -  scroll or +/- to scale  -  ESC to save", width / 2, 10, Ui.WHITE);
@@ -79,7 +84,7 @@ public final class HudEditScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
         double mx = event.x(), my = event.y();
-        if (event.button() == 0
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && mx >= RaffleConfig.hudX && mx <= RaffleConfig.hudX + hudW()
                 && my >= RaffleConfig.hudY && my <= RaffleConfig.hudY + hudH()) {
             dragging = true;

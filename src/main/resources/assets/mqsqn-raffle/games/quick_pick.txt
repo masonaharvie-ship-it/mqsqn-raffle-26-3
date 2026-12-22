@@ -1,0 +1,16 @@
+# question|correct answer|wrong|wrong|wrong
+Which of these mobs can fly?|Phantom|Creeper|Husk|Hoglin
+Which pickaxe can mine obsidian?|Diamond|Iron|Stone|Golden
+Which block falls under gravity?|Sand|Dirt|Stone|Netherrack
+Which mob is friendly until provoked?|Iron Golem|Creeper|Skeleton|Witch
+Which of these is a fish you can bucket?|Cod|Squid|Dolphin|Turtle
+Where do you find End Cities?|The End|Nether|Overworld oceans|Deserts
+Which ore gives lapis lazuli?|Lapis ore|Copper ore|Coal ore|Iron ore
+Which of these is the biggest ocean?|Pacific|Atlantic|Indian|Arctic
+Which animal lays eggs?|Platypus|Dolphin|Bat|Kangaroo
+Which is a primary colour of light?|Green|Orange|Purple|Brown
+Which mob carries a trident sometimes?|Drowned|Zombie|Stray|Pillager
+Which of these can you NOT eat?|Flint|Bread|Melon slice|Dried kelp
+Which planet is closest to the Sun?|Mercury|Venus|Earth|Mars
+Which wood is pink?|Cherry|Birch|Acacia|Spruce
+What protects you from Endermen when you look at them?|Carved pumpkin|Leather cap|Turtle shell|Gold helmet
